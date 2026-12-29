@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Benar / Salah Kamera IFP — Edisi Pink Ceria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- SheetJS untuk Import & Download Template Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Canvas Konfeti -->
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+    <!-- Notifikasi Lucu Popup -->
+    <div id="funnyToast" class="funny-toast hidden" aria-live="polite">
+      <div id="toastEmoji" class="toast-emoji">🎉</div>
+      <div class="toast-body">
+        <div id="toastTitle" class="toast-title">Keren Banget!</div>
+        <div id="toastSub" class="toast-sub">Jawabanmu tepat sasaran!</div>
+      </div>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="top-group">
+        <button id="btnGuru" class="pill-btn btn-soft" title="Pengaturan Soal & Guru">
+          <span>⚙️</span><span>Guru</span>
+        </button>
+        <div class="pill-badge badge-soal">
+          <span class="badge-label">SOAL</span>
+          <span id="hudProgress" class="badge-val">1/5</span>
+        </div>
+      </div>
+
+      <div class="top-group center-stats">
+        <div class="pill-badge badge-score">
+          <span>⭐</span><span id="hudScore">0</span>
+        </div>
+        <div class="pill-badge badge-timer">
+          <span>⏱️</span><span id="hudTimer">15</span>
+        </div>
+      </div>
+
+      <div class="top-group">
+        <button id="btnSensToggle" class="pill-btn btn-sens" title="Atur Sensitivitas Kamera">
+          <span>🎚️</span><span>Sens</span><span id="sensBadge" class="sens-pill">55%</span>
+        </button>
+        <button id="btnMute" class="pill-btn btn-icon" title="Suara On/Off">🔊</button>
+        <button id="btnFullscreen" class="pill-btn btn-primary" title="Layar Penuh IFP">
+          <span id="fsIcon">⛶</span><span id="fsText">Full</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN ARENA -->
+    <main class="arena-main">
+      <!-- KARTU PERNYATAAN -->
+      <section class="statement-card">
+        <div id="subjectTag" class="subject-tag">KUIS CERIA KELAS</div>
+        <h1 id="statementText" class="statement-text">
+          Klik tombol "Mulai Game" untuk memulai arena Benar atau Salah!
+        </h1>
+      </section>
+
+      <!-- ZONA KAMERA 3 KOLOM -->
+      <section class="camera-arena">
+        <!-- ZONA KIRI : SALAH -->
+        <button id="zoneWrong" class="zone-panel zone-left" type="button" aria-label="Pilih Salah (Kiri)">
+          <div class="zone-pill">
+            <span class="zone-icon">✖</span>
+            <span>SALAH</span>
+          </div>
+          <div class="zone-hint">← KIRI / A</div>
+          <div class="meter-track">
+            <div id="meterLeft" class="meter-fill"></div>
+          </div>
+        </button>
+
+        <!-- ZONA TENGAH : KAMERA LIVE -->
+        <div class="zone-center">
+          <div class="camera-status-pill">
+            <span id="camDot" class="status-dot"></span>
+            <span id="camStatusText">Kamera Siap • Gerak Kiri / Kanan</span>
+          </div>
+          <video id="webcam" autoplay playsinline muted></video>
+          <canvas id="motionCanvas" class="hidden"></canvas>
+          <div class="center-guide-line left-line"></div>
+          <div class="center-guide-line right-line"></div>
+          <div class="center-stand-pill">🧍 Berdiri di Tengah</div>
+          <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
+        </div>
+
+        <!-- ZONA KANAN : BENAR -->
+        <button id="zoneRight" class="zone-panel zone-right" type="button" aria-label="Pilih Benar (Kanan)">
+          <div class="zone-pill">
+            <span class="zone-icon">✔</span>
+            <span>BENAR</span>
+          </div>
+          <div class="zone-hint">KANAN / D →</div>
+          <div class="meter-track">
+            <div id="meterRight" class="meter-fill"></div>
+          </div>
+        </button>
+      </section>
+    </main>
+
+    <!-- START OVERLAY -->
+    <div id="startOverlay" class="overlay-modal">
+      <div class="modal-card start-card">
+        <div class="brand-badge">💖 GAME INTERAKTIF IFP</div>
+        <h2 class="start-title">Benar <span>atau</span> Salah?</h2>
+        <p class="start-desc">
+          Berdiri di tengah layar kamera! Condong atau melangkah ke <b>KANAN</b> untuk
+          <b class="text-green">BENAR</b>, dan ke <b>KIRI</b> untuk <b class="text-red">SALAH</b>.
+        </p>
+        <div class="start-actions">
+          <button id="btnStartGame" class="btn-big btn-pink">▶ Mulai Game</button>
+          <button id="btnOpenGuruFromStart" class="btn-big btn-outline">⚙️ Atur Soal / AI / Excel</button>
+        </div>
+        <div class="quick-tips">
+          <span>📸 Bisa pakai Kamera IFP</span>
+          <span>👆 Bisa Sentuh / Klik</span>
+          <span>⌨️ Bisa Keyboard ← / →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL SENSITIVITAS (TIDAK MENGAMBANG TERUS) -->
+    <div id="sensBackdrop" class="popover-backdrop hidden"></div>
+    <div id="sensPanel" class="sens-popover hidden" role="dialog" aria-label="Pengaturan Sensitivitas Kamera">
+      <div class="popover-head">
+        <h3>🎚️ Sensitivitas Kamera</h3>
+        <button id="btnCloseSensX" class="close-x" type="button">✕</button>
+      </div>
+      <div class="sens-value-row">
+        <span>Tingkat Deteksi Gerakan</span>
+        <strong id="sensValueLabel">55%</strong>
+      </div>
+      <input id="sensSlider" type="range" min="10" max="100" step="5" value="55" />
+      <p class="sens-note">
+        Makin tinggi % makin peka terhadap gerakan kecil. Di <b>100%</b>, sistem tetap menjaga
+        jeda aman (<i>cooldown</i>) agar tidak memicu jawaban terus-menerus.
+      </p>
+      <div class="popover-actions">
+        <button id="btnResetSens" class="pill-btn btn-soft" type="button">Reset (55%)</button>
+        <button id="btnApplySens" class="pill-btn btn-primary" type="button">Terapkan & Tutup</button>
+      </div>
+    </div>
+
+    <!-- PANEL GURU (AI, EXCEL, MANUAL) -->
+    <div id="guruModal" class="overlay-modal hidden">
+      <div class="modal-card guru-card">
+        <div class="popover-head">
+          <h2>👩‍🏫 Panel Guru — Kelola Soal</h2>
+          <button id="btnCloseGuru" class="close-x" type="button">✕</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-row">
+          <button class="tab-btn active" data-tab="tabAI">✨ Buat Soal AI</button>
+          <button class="tab-btn" data-tab="tabExcel">📊 Import Excel</button>
+          <button class="tab-btn" data-tab="tabManual">📝 Daftar & Manual</button>
+        </div>
+
+        <!-- TAB AI -->
+        <div id="tabAI" class="tab-pane active">
+          <div class="form-grid">
+            <label>
+              Topik / Materi Pembelajaran
+              <input id="aiTopic" type="text" placeholder="Contoh: Perubahan Sosial, IPA Hewan, Matematika Pecahan..." value="Umum & Sains Seru" />
+            </label>
+            <label>
+              Jumlah Soal
+              <select id="aiCount">
+                <option value="5" selected>5 Soal</option>
+                <option value="8">8 Soal</option>
+                <option value="10">10 Soal</option>
+                <option value="15">15 Soal</option>
+              </select>
+            </label>
+            <label>
+              Gemini API Key (Opsional)
+              <input id="aiApiKey" type="password" placeholder="Kosongkan untuk pakai bank soal lokal pintar" />
+            </label>
+          </div>
+          <div class="row-actions">
+            <button id="btnGenerateAI" class="btn-big btn-pink">✨ Buat Soal Otomatis</button>
+          </div>
+          <p id="aiStatus" class="helper-text">
+            Tanpa API Key, game otomatis membuat soal dari bank soal bawaan (IPS, IPA, Matematika, Bahasa Indonesia, & Umum).
+          </p>
+        </div>
+
+        <!-- TAB EXCEL -->
+        <div id="tabExcel" class="tab-pane hidden">
+          <p class="helper-text">
+            Unggah file <b>.xlsx</b> atau <b>.csv</b> dengan kolom:
+            <code>Pernyataan</code>, <code>Jawaban</code> (<b>BENAR</b>/<b>SALAH</b>), dan <code>Keterangan</code> (opsional).
+          </p>
+          <div class="excel-actions">
+            <button id="btnDownloadTemplate" class="btn-big btn-outline">⬇️ Download Template Excel</button>
+            <label class="btn-big btn-pink file-label">
+              📤 Upload File Excel / CSV
+              <input id="excelInput" type="file" accept=".xlsx,.xls,.csv" hidden />
+            </label>
+          </div>
+          <p id="excelStatus" class="helper-text"></p>
+        </div>
+
+        <!-- TAB MANUAL -->
+        <div id="tabManual" class="tab-pane hidden">
+          <div class="manual-add-box">
+            <input id="manualText" type="text" placeholder="Tulis pernyataan di sini..." />
+            <select id="manualAnswer">
+              <option value="true">BENAR</option>
+              <option value="false">SALAH</option>
+            </select>
+            <button id="btnAddManual" class="pill-btn btn-primary">+ Tambah</button>
+          </div>
+          <div id="questionList" class="question-list"></div>
+        </div>
+
+        <div class="guru-footer">
+          <div class="timer-setting">
+            <span>Waktu per soal:</span>
+            <select id="timerDuration">
+              <option value="10">10 detik</option>
+              <option value="15" selected>15 detik</option>
+              <option value="20">20 detik</option>
+              <option value="30">30 detik</option>
+            </select>
+          </div>
+          <button id="btnSaveAndPlay" class="btn-big btn-pink">▶ Simpan & Mulai Main</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT OVERLAY -->
+    <div id="resultModal" class="overlay-modal hidden">
+      <div class="modal-card result-card">
+        <div id="resultEmoji" class="result-emoji">🏆</div>
+        <h2 class="start-title">Permainan Selesai!</h2>
+        <div class="result-stats">
+          <div class="stat-box">
+            <span>Skor Akhir</span>
+            <strong id="finalScore">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Benar</span>
+            <strong id="finalCorrect">0/5</strong>
+          </div>
+        </div>
+        <p id="resultMessage" class="start-desc">Hebat banget! Semuanya semangat dan kompak!</p>
+        <div class="start-actions">
+          <button id="btnPlayAgain" class="btn-big btn-pink">🔄 Main Lagi</button>
+          <button id="btnResultGuru" class="btn-big btn-outline">⚙️ Ganti Soal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
